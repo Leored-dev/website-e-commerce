@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../assets/css/admin.css" />
+    <title>Dashboard - NB Admin</title>
+  </head>
+  <body>
+    <!-- Tombol Hamburger (Cuma muncul di Mobile) -->
+    <button class="mobile-toggle" onclick="toggleSidebar()">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="dashboard-container">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <i class="fa-solid fa-chart-line"></i>
+          <h1>NB Admin</h1>
+        </div>
+        <nav class="sidebar-menu">
+          <ul>
+            <li>
+              <a href="dashboard.html" class="active"
+                ><i class="fa-solid fa-house"></i> Dashboard</a
+              >
+            </li>
+            <li>
+              <a href="analystics.html"
+                ><i class="fa-solid fa-chart-pie"></i> Analistik</a
+              >
+            </li>
+            <li>
+              <a href="products.html"><i class="fa-solid fa-box"></i> Produk</a>
+            </li>
+            <li>
+              <a href="orders.html"
+                ><i class="fa-solid fa-cart-shopping"></i> Pesanan</a
+              >
+            </li>
+            <li>
+              <a href="customers.html"
+                ><i class="fa-solid fa-users"></i> Customers</a
+              >
+            </li>
+            <li style="margin-top: 40px">
+              <!-- Manggil fungsi logoutAdmin() dari admin.js -->
+              <a href="#" onclick="logoutAdmin()" style="color: var(--primary)">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="main-content">
+        <!-- TOPBAR -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <h1>Dashboard Overview</h1>
+            <p>Selamat datang kembali, Admin!</p>
+          </div>
+          <div class="topbar-right">
+            <div class="admin-profile">
+              <i
+                class="fa-solid fa-circle-user"
+                style="font-size: 32px; color: var(--text-muted)"
+              ></i>
+              <span>Administrator</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- STATS CARDS -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon revenue">
+                <i class="fa-solid fa-wallet"></i>
+              </div>
+              <span class="stat-trend up"
+                ><i class="fa-solid fa-arrow-trend-up"></i> +12.5%</span
+              >
+            </div>
+            <div>
+              <h3 class="stat-value">Rp 45.2M</h3>
+              <p class="stat-label">Total Pendapatan</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon orders">
+                <i class="fa-solid fa-bag-shopping"></i>
+              </div>
+              <span class="stat-trend up"
+                ><i class="fa-solid fa-arrow-trend-up"></i> +8.2%</span
+              >
+            </div>
+            <div>
+              <h3 class="stat-value">1,204</h3>
+              <p class="stat-label">Total Pesanan</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon customers">
+                <i class="fa-solid fa-users"></i>
+              </div>
+              <span class="stat-trend up"
+                ><i class="fa-solid fa-arrow-trend-up"></i> +18.1%</span
+              >
+            </div>
+            <div>
+              <h3 class="stat-value">890</h3>
+              <p class="stat-label">Pelanggan Baru</p>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <div class="stat-icon products">
+                <i class="fa-solid fa-box"></i>
+              </div>
+              <span class="stat-trend down"
+                ><i class="fa-solid fa-arrow-trend-down"></i> -2.4%</span
+              >
+            </div>
+            <div>
+              <h3 class="stat-value">120</h3>
+              <p class="stat-label">Stok Menipis</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHART SECTION -->
+        <div class="chart-section">
+          <div class="chart-header">
+            <h2>Grafik Penjualan</h2>
+            <select>
+              <option>6 Bulan Terakhir</option>
+              <option>Tahun Ini</option>
+            </select>
+          </div>
+          <canvas id="salesChart" height="80"></canvas>
+        </div>
+
+        <!-- RECENT ORDERS TABLE -->
+        <div class="table-section">
+          <div class="table-header">
+            <h2>Pesanan Terbaru</h2>
+            <a
+              href="orders.html"
+              style="color: var(--primary); font-size: 14px; font-weight: 600"
+              >Lihat Semua</a
+            >
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID Pesanan</th>
+                  <th>Customer</th>
+                  <th>Produk</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#ORD-001</td>
+                  <td>Rangga Pratama</td>
+                  <td>NB 327</td>
+                  <td>Rp 1.500.000</td>
+                  <td><span class="status success">Selesai</span></td>
+                </tr>
+                <tr>
+                  <td>#ORD-002</td>
+                  <td>Andini Putri</td>
+                  <td>NB 2002R</td>
+                  <td>Rp 2.500.000</td>
+                  <td><span class="status pending">Diproses</span></td>
+                </tr>
+                <tr>
+                  <td>#ORD-003</td>
+                  <td>Jack Daniel</td>
+                  <td>NB 574</td>
+                  <td>Rp 1.300.000</td>
+                  <td><span class="status success">Selesai</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- SCRIPT -->
+    <script src="../assets/js/admin.js"></script>
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Script Inisialisasi Grafik -->
+    <script>
+      const ctx = document.getElementById("salesChart").getContext("2d");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun"],
+          datasets: [
+            {
+              label: "Pendapatan (Juta Rp)",
+              data: [12, 19, 15, 25, 22, 30],
+              borderColor: "#c8102e",
+              backgroundColor: "rgba(200, 16, 46, 0.1)",
+              borderWidth: 3,
+              tension: 0.4, // Garis melengkung
+              fill: true,
+              pointBackgroundColor: "#fff",
+              pointBorderColor: "#c8102e",
+              pointBorderWidth: 2,
+              pointRadius: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { borderDash: [5, 5] } },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+    </script>
+  </body>
+</html>

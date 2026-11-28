@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <title>Customers - NB Admin</title>
+</head>
+<body>
+  <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+
+  <div class="dashboard-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-cube"></i>
+        <h1>NB Admin</h1>
+      </div>
+      <nav class="sidebar-menu">
+        <ul>
+          <li><a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+          <li><a href="analystics.html"><i class="fa-solid fa-chart-pie"></i> Analistik</a></li>
+          <li><a href="products.html"><i class="fa-solid fa-box"></i> Produk</a></li>
+          <li><a href="orders.html"><i class="fa-solid fa-cart-shopping"></i> Pesanan</a></li>
+          <li><a href="customers.html" class="active"><i class="fa-solid fa-users"></i> Customers</a></li>
+          <li style="margin-top: 40px;"><a href="#" onclick="logoutAdmin()" style="color: var(--primary);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>Daftar Customers</h1>
+          <p>Data pengguna yang terdaftar di toko</p>
+        </div>
+      </header>
+
+      <div class="table-section">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Lengkap</th>
+                <th>Email</th>
+                <th>Total Belanja</th>
+                <th>Status Akun</th>
+              </tr>
+            </thead>
+            <tbody id="customers-table-body">
+              <!-- Data customer bakal masuk ke sini -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    // 1. Ambil data user dari database lokal
+    let users = JSON.parse(localStorage.getItem('nb_users')) || [];
+    
+    // 2. Ambil data pesanan buat ngitung total belanja
+    let orders = JSON.parse(localStorage.getItem('nb_orders')) || [];
+
+    function renderCustomers() {
+      const tbody = document.getElementById('customers-table-body');
+      tbody.innerHTML = '';
+
+      if (users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada customer terdaftar.</td></tr>';
+        return;
+      }
+
+      users.forEach((user, index) => {
+        // Ngitung berapa banyak pesanan dari user ini
+        // Kita cocokin berdasarkan 'nama' karena di order kita nyimpen nama customer
+        const userOrders = orders.filter(o => o.customer === user.name);
+        const totalOrders = userOrders.length;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td style="font-weight: 600;">${user.name}</td>
+          <td>${user.email}</td>
+          <td><strong>${totalOrders}</strong> Pesanan</td>
+          <td><span class="status success">Aktif</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render pas halaman dibuka
+    renderCustomers();
+  </script>
+</body>
+</html>

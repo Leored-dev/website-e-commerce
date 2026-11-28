@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <title>Login Admin - NB Admin</title>
+</head>
+<body class="login-body">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-brand">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>NB Admin</h2>
+      </div>
+      <p class="login-subtitle">Silakan masuk ke panel administrator</p>
+
+      <!-- Pesan Error -->
+      <div id="error-msg" class="alert-error" style="display: none;">
+        Email atau password salah!
+      </div>
+
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label>Email Admin</label>
+          <input type="email" id="admin-email" required placeholder="admin@newbalance.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="admin-password" required placeholder="admin123" />
+        </div>
+        <button type="submit" class="btn-login">Masuk Dashboard</button>
+      </form>
+      
+      <div class="login-footer">
+        <a href="../index.html"><i class="fa-solid fa-arrow-left"></i> Kembali ke Toko</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const email = document.getElementById('admin-email').value;
+      const pass = document.getElementById('admin-password').value;
+      const errorMsg = document.getElementById('error-msg');
+
+      // Cek Email & Password Admin
+      if (email === 'admin@newbalance.com' && pass === 'admin123') {
+        // Simpan tiket login
+        localStorage.setItem('nb_admin_session', 'true');
+        // Lempar ke dashboard
+        window.location.href = 'dashboard.html';
+      } else {
+        // Tampilkan error kalau salah
+        errorMsg.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <title>Pesanan - NB Admin</title>
+</head>
+<body>
+  <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+
+  <div class="dashboard-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-cube"></i>
+        <h1>NB Admin</h1>
+      </div>
+      <nav class="sidebar-menu">
+        <ul>
+          <li><a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+          <li><a href="analystics.html"><i class="fa-solid fa-chart-pie"></i> Analistik</a></li>
+          <li><a href="products.html"><i class="fa-solid fa-box"></i> Produk</a></li>
+          <li><a href="orders.html" class="active"><i class="fa-solid fa-cart-shopping"></i> Pesanan</a></li>
+          <li><a href="customers.html"><i class="fa-solid fa-users"></i> Customers</a></li>
+          <li style="margin-top: 40px;"><a href="#" onclick="logoutAdmin()" style="color: var(--primary);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>Daftar Pesanan</h1>
+          <p>Kelola pesanan yang masuk dari customer</p>
+        </div>
+      </header>
+
+      <div class="table-section">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Pesanan</th>
+                <th>Tanggal</th>
+                <th>Customer</th>
+                <th>Produk</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body">
+              <!-- Data pesanan bakal masuk ke sini -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    // Ambil data pesanan dari database lokal
+    let orders = JSON.parse(localStorage.getItem('nb_orders')) || [];
+
+    function renderOrders() {
+      const tbody = document.getElementById('orders-table-body');
+      tbody.innerHTML = '';
+
+      if (orders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">Belum ada pesanan masuk.</td></tr>';
+        return;
+      }
+
+      orders.forEach((order, index) => {
+        // Tentukan warna badge status
+        let badgeClass = 'pending';
+        if (order.status === 'Selesai') badgeClass = 'success';
+        if (order.status === 'Dibatalkan') badgeClass = 'danger';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight: 600;">${order.id}</td>
+          <td>${order.date}</td>
+          <td>${order.customer}</td>
+          <td>${order.items}</td>
+          <td>Rp ${order.total.toLocaleString('id-ID')}</td>
+          <td><span class="status ${badgeClass}">${order.status}</span></td>
+          <td>
+            <button onclick="updateStatus(${index})" style="background: #e0e7ff; color: #4338ca; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 12px;">
+              Ubah Status
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Fungsi ganti status (Pending -> Selesai -> Dibatalkan -> Pending)
+    function updateStatus(index) {
+      let currentStatus = orders[index].status;
+      let newStatus = 'Pending';
+
+      if (currentStatus === 'Pending') newStatus = 'Selesai';
+      else if (currentStatus === 'Selesai') newStatus = 'Dibatalkan';
+      else newStatus = 'Pending';
+
+      orders[index].status = newStatus;
+      localStorage.setItem('nb_orders', JSON.stringify(orders));
+      renderOrders();
+    }
+
+    // Render pas halaman dibuka
+    renderOrders();
+  </script>
+</body>
+</html>

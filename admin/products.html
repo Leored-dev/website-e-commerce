@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/admin.css" />
+  <title>Kelola Produk - NB Admin</title>
+  <style>
+    /* CSS Tambahan khusus halaman produk */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #fff; padding: 32px; border-radius: 12px; width: 100%; max-width: 500px; }
+    .modal-box h2 { margin-bottom: 24px; }
+    .btn-primary { background: var(--primary); color: white; padding: 10px 20px; border-radius: 8px; font-weight: 600; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-weight: 600; }
+    .btn-danger:hover { background: #fca5a5; }
+  </style>
+</head>
+<body>
+  <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+
+  <div class="dashboard-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-cube"></i>
+        <h1>NB Admin</h1>
+      </div>
+      <nav class="sidebar-menu">
+        <ul>
+          <li><a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+          <li><a href="analystics.html"><i class="fa-solid fa-chart-pie"></i> Analistik</a></li>
+          <li><a href="products.html" class="active"><i class="fa-solid fa-box"></i> Produk</a></li>
+          <li><a href="orders.html"><i class="fa-solid fa-cart-shopping"></i> Pesanan</a></li>
+          <li><a href="customers.html"><i class="fa-solid fa-users"></i> Customers</a></li>
+          <li style="margin-top: 40px;"><a href="#" onclick="logoutAdmin()" style="color: var(--primary);"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>Kelola Produk</h1>
+          <p>Tambah atau hapus produk toko di sini</p>
+        </div>
+        <button class="btn-primary" onclick="openProductModal()"><i class="fa-solid fa-plus"></i> Tambah Produk</button>
+      </header>
+
+      <div class="table-section">
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Gambar</th>
+                <th>Nama Produk</th>
+                <th>Harga</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="product-table-body">
+              <!-- Data produk bakal dimasukin ke sini sama JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH PRODUK -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal-box">
+      <h2>Tambah Produk Baru</h2>
+      <form id="add-product-form">
+        <div class="form-group">
+          <label>Nama Produk</label>
+          <input type="text" id="prod-name" required placeholder="Contoh: New Balance 990v6" />
+        </div>
+        <div class="form-group">
+          <label>Harga (Angka saja)</label>
+          <input type="number" id="prod-price" required placeholder="Contoh: 2500000" />
+        </div>
+        <div class="form-group">
+          <label>URL Gambar</label>
+          <input type="text" id="prod-image" required placeholder="assets/images/New%20Balance%20327.png" />
+          <small style="color: #6b7280; font-size: 12px;">Gunakan path gambar yang ada di folder assets/images/</small>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button type="submit" class="btn-primary">Simpan Produk</button>
+          <button type="button" onclick="closeProductModal()" style="background: #e5e7eb; color: #111827; padding: 10px 20px; border-radius: 8px; font-weight: 600;">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    // 1. Ambil data produk dari localStorage (kalau kosong, array kosong)
+    let products = JSON.parse(localStorage.getItem('nb_products')) || [];
+
+    // 2. Fungsi Render Tabel
+    function renderTable() {
+      const tbody = document.getElementById('product-table-body');
+      tbody.innerHTML = '';
+
+      if (products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Belum ada produk.</td></tr>';
+        return;
+      }
+
+      products.forEach((prod, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><img src="../${prod.image}" style="height: 40px; border-radius: 4px;" alt="Produk"></td>
+          <td style="font-weight: 600;">${prod.name}</td>
+          <td>Rp ${prod.price.toLocaleString('id-ID')}</td>
+          <td><button class="btn-danger" onclick="deleteProduct(${index})">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 3. Fungsi Hapus Produk
+    function deleteProduct(index) {
+      if (confirm('Yakin mau hapus produk ini?')) {
+        products.splice(index, 1);
+        localStorage.setItem('nb_products', JSON.stringify(products));
+        renderTable();
+      }
+    }
+
+    // 4. Fungsi Modal
+    function openProductModal() { document.getElementById('product-modal').classList.add('active'); }
+    function closeProductModal() { document.getElementById('product-modal').classList.remove('active'); }
+
+    // 5. Fungsi Simpan Produk Baru
+    document.getElementById('add-product-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('prod-name').value;
+      const price = parseInt(document.getElementById('prod-price').value);
+      const image = document.getElementById('prod-image').value;
+
+      products.push({ name, price, image });
+      localStorage.setItem('nb_products', JSON.stringify(products));
+      
+      closeProductModal();
+      this.reset(); // Kosongin form
+      renderTable(); // Update tabel
+    });
+
+    // Panggil render pas halaman dibuka
+    renderTable();
+  </script>
+</body>
+</html>
